@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Customer display name helper:
+         x_studio_many2one_field_dvzfe is the Many2one to res.partner for Customer.
+         We use .name throughout. -->
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         INITIAL ENTRY — Customer
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_customer_initial" model="mail.template">
+        <field name="name">SHD: Customer – Call Logged (Initial Entry)</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Your warranty call has been logged – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_warranty_email or '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_many2one_field_dvzfe.name if object.x_studio_many2one_field_dvzfe else 'Valued Customer' }},</p>
+<p>Your warranty call has been logged successfully.</p>
+<table style="border-collapse:collapse;width:100%;max-width:500px;">
+    <tr><td style="padding:4px 8px;font-weight:bold;">Reference</td><td style="padding:4px 8px;">#{{ object.id }} – {{ object.name }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Warranty Year</td><td style="padding:4px 8px;">{{ object.x_studio_warranty_year or 'N/A' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Issue Reported</td><td style="padding:4px 8px;">{{ object.x_studio_reported_callout_reason_selection or object.name }}</td></tr>
+</table>
+<p style="margin-top:16px;">We will allocate a service provider shortly and keep you updated.</p>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         ALLOCATED — Customer
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_customer_allocated" model="mail.template">
+        <field name="name">SHD: Customer – Service Provider Allocated</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Service provider allocated – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_warranty_email or '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_many2one_field_dvzfe.name if object.x_studio_many2one_field_dvzfe else 'Valued Customer' }},</p>
+<p>A service provider has been allocated to your warranty call.</p>
+<table style="border-collapse:collapse;width:100%;max-width:500px;">
+    <tr><td style="padding:4px 8px;font-weight:bold;">Reference</td><td style="padding:4px 8px;">#{{ object.id }} – {{ object.name }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Service Provider</td><td style="padding:4px 8px;">{{ object.x_studio_service_providers_1.name if object.x_studio_service_providers_1 else 'TBC' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">SP Contact</td><td style="padding:4px 8px;">{{ object.x_studio_sp_contact or 'TBC' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">SP Mobile</td><td style="padding:4px 8px;">{{ object.x_studio_sp_mobile or 'TBC' }}</td></tr>
+</table>
+<p style="margin-top:16px;">They will be in contact with you to arrange an appointment.</p>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         ALLOCATED — SP
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_sp_allocated" model="mail.template">
+        <field name="name">SHD: SP – New Job Allocated</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">New warranty job allocated – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_service_providers_1.email if object.x_studio_service_providers_1 else '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_service_providers_1.name if object.x_studio_service_providers_1 else 'Service Provider' }},</p>
+<p>A new warranty job has been allocated to you. Please contact the customer to arrange an appointment.</p>
+<table style="border-collapse:collapse;width:100%;max-width:500px;">
+    <tr><td style="padding:4px 8px;font-weight:bold;">Reference</td><td style="padding:4px 8px;">#{{ object.id }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Issue</td><td style="padding:4px 8px;">{{ object.name }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Customer</td><td style="padding:4px 8px;">{{ object.x_studio_many2one_field_dvzfe.name if object.x_studio_many2one_field_dvzfe else 'N/A' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Contact Number</td><td style="padding:4px 8px;">{{ object.x_studio_contact_number or 'N/A' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Address</td><td style="padding:4px 8px;">{{ object.x_studio_address_line_1 or '' }}{% if object.x_studio_address_line_2 %}, {{ object.x_studio_address_line_2 }}{% endif %}, {{ object.x_studio_city or '' }}, {{ object.x_studio_province or '' }} {{ object.x_studio_postal_code or '' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Warranty Year</td><td style="padding:4px 8px;">{{ object.x_studio_warranty_year or 'N/A' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Issue Reported</td><td style="padding:4px 8px;">{{ object.x_studio_reported_callout_reason_selection or 'N/A' }}</td></tr>
+</table>
+<p style="margin-top:16px;">Please update the ticket once attended.</p>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         RESCHEDULED — Customer
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_customer_rescheduled" model="mail.template">
+        <field name="name">SHD: Customer – Appointment Rescheduled</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Appointment update – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_warranty_email or '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_many2one_field_dvzfe.name if object.x_studio_many2one_field_dvzfe else 'Valued Customer' }},</p>
+<p>Your warranty appointment has been rescheduled or is pending confirmation.</p>
+<table style="border-collapse:collapse;width:100%;max-width:500px;">
+    <tr><td style="padding:4px 8px;font-weight:bold;">Reference</td><td style="padding:4px 8px;">#{{ object.id }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Service Provider</td><td style="padding:4px 8px;">{{ object.x_studio_service_providers_1.name if object.x_studio_service_providers_1 else 'TBC' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">SP Contact</td><td style="padding:4px 8px;">{{ object.x_studio_sp_contact or 'TBC' }}</td></tr>
+</table>
+<p style="margin-top:16px;">Your service provider will contact you to confirm the new appointment time.</p>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         RESCHEDULED — SP
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_sp_rescheduled" model="mail.template">
+        <field name="name">SHD: SP – Job Rescheduled</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Job rescheduled – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_service_providers_1.email if object.x_studio_service_providers_1 else '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_service_providers_1.name if object.x_studio_service_providers_1 else 'Service Provider' }},</p>
+<p>Warranty job Ref #{{ object.id }} has been rescheduled. Please re-contact the customer to confirm a new appointment.</p>
+<table style="border-collapse:collapse;width:100%;max-width:500px;">
+    <tr><td style="padding:4px 8px;font-weight:bold;">Customer</td><td style="padding:4px 8px;">{{ object.x_studio_many2one_field_dvzfe.name if object.x_studio_many2one_field_dvzfe else 'N/A' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Contact Number</td><td style="padding:4px 8px;">{{ object.x_studio_contact_number or 'N/A' }}</td></tr>
+</table>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         ATTENDED — Customer
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_customer_attended" model="mail.template">
+        <field name="name">SHD: Customer – Job Attended</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Your warranty job has been attended – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_warranty_email or '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_many2one_field_dvzfe.name if object.x_studio_many2one_field_dvzfe else 'Valued Customer' }},</p>
+<p>Your warranty call has been attended by our service provider.</p>
+<table style="border-collapse:collapse;width:100%;max-width:500px;">
+    <tr><td style="padding:4px 8px;font-weight:bold;">Reference</td><td style="padding:4px 8px;">#{{ object.id }} – {{ object.name }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Attended By</td><td style="padding:4px 8px;">{{ object.x_studio_service_providers_1.name if object.x_studio_service_providers_1 else 'N/A' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Callout Date</td><td style="padding:4px 8px;">{{ object.x_studio_callout_date_and_time or 'N/A' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Attended To</td><td style="padding:4px 8px;">{{ object.x_studio_attended_to or 'N/A' }}</td></tr>
+</table>
+<p style="margin-top:16px;">If you have any concerns about the work carried out, please do not hesitate to contact us.</p>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         ATTENDED — SP
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_sp_attended" model="mail.template">
+        <field name="name">SHD: SP – Please Submit Invoice</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Please submit your invoice – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_service_providers_1.email if object.x_studio_service_providers_1 else '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_service_providers_1.name if object.x_studio_service_providers_1 else 'Service Provider' }},</p>
+<p>Thank you for attending warranty job Ref #{{ object.id }}. Please submit your invoice at your earliest convenience so we can process payment.</p>
+<table style="border-collapse:collapse;width:100%;max-width:500px;">
+    <tr><td style="padding:4px 8px;font-weight:bold;">Reference</td><td style="padding:4px 8px;">#{{ object.id }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Customer</td><td style="padding:4px 8px;">{{ object.x_studio_many2one_field_dvzfe.name if object.x_studio_many2one_field_dvzfe else 'N/A' }}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:bold;">Issue</td><td style="padding:4px 8px;">{{ object.name }}</td></tr>
+</table>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TESTBAY — Customer
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_customer_testbay" model="mail.template">
+        <field name="name">SHD: Customer – Geyser in TestBay</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Geyser under evaluation – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_warranty_email or '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_many2one_field_dvzfe.name if object.x_studio_many2one_field_dvzfe else 'Valued Customer' }},</p>
+<p>Your geyser is currently being evaluated in our test bay. We will update you once the evaluation is complete.</p>
+<table style="border-collapse:collapse;width:100%;max-width:500px;">
+    <tr><td style="padding:4px 8px;font-weight:bold;">Reference</td><td style="padding:4px 8px;">#{{ object.id }}</td></tr>
+</table>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         TESTBAY — SP
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_sp_testbay" model="mail.template">
+        <field name="name">SHD: SP – Geyser in TestBay</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Geyser evaluation in progress – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_service_providers_1.email if object.x_studio_service_providers_1 else '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_service_providers_1.name if object.x_studio_service_providers_1 else 'Service Provider' }},</p>
+<p>The geyser for warranty job Ref #{{ object.id }} is now in our test bay for evaluation. We will be in touch once a decision is made.</p>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         PAYMENTS — Customer
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_customer_payments" model="mail.template">
+        <field name="name">SHD: Customer – Warranty Claim Processing</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Warranty claim in payment processing – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_warranty_email or '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_many2one_field_dvzfe.name if object.x_studio_many2one_field_dvzfe else 'Valued Customer' }},</p>
+<p>Your warranty claim Ref #{{ object.id }} is now in the payments processing stage. We will notify you once complete.</p>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         PAYMENTS — SP
+         ══════════════════════════════════════════════════════════════════════ -->
+    <record id="template_sp_payments" model="mail.template">
+        <field name="name">SHD: SP – Payment Being Processed</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="subject">Your payment is being processed – Ref #{{ object.id }}</field>
+        <field name="email_from">{{ object.company_id.email or user.email }}</field>
+        <field name="email_to">{{ object.x_studio_service_providers_1.email if object.x_studio_service_providers_1 else '' }}</field>
+        <field name="body_html"><![CDATA[
+<p>Dear {{ object.x_studio_service_providers_1.name if object.x_studio_service_providers_1 else 'Service Provider' }},</p>
+<p>Your invoice for warranty job Ref #{{ object.id }} is being processed for payment. You will receive confirmation once payment has been made.</p>
+<p>Kind regards,<br/>{{ object.company_id.name or 'SHD Warranty Team' }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+</odoo>

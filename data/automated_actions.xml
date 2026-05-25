@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        These automated actions are kept as a safety net / fallback.
+        The primary notification logic lives in models/helpdesk_ticket.py
+        (write + create hooks). You can disable these if the Python hooks
+        are sufficient — they should NOT double-fire because the Python
+        code checks for a real stage *change* before dispatching.
+
+        We disable them by default (active=False) to avoid double sends.
+        Set active=True only if you prefer pure-automation over the Python hook.
+    -->
+    <record id="action_shd_notify_stage_change" model="base.automation">
+        <field name="name">SHD: Warranty – Stage Change Notifications (disabled – handled in Python)</field>
+        <field name="model_id" ref="helpdesk.model_helpdesk_ticket"/>
+        <field name="trigger">on_write</field>
+        <field name="filter_pre_domain">[['stage_id', '!=', False]]</field>
+        <field name="filter_domain">[['stage_id', '!=', False]]</field>
+        <field name="active" eval="False"/>
+        <field name="action_server_ids" eval="[]"/>
+    </record>
+</odoo>
